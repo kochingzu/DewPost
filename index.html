@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>得報期刊島：七年級開箱登島任務｜互動投影簡報</title>
+  <style>
+    :root {
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFE6;
+      --ink: #142A4A;
+      --ink-muted: #4A607A;
+      --coral: #E86A33;
+      --coral-soft: #FDF0E9;
+      --teal: #178582;
+      --teal-soft: #E8F5F4;
+      --gold: #F4B942;
+      --gold-soft: #FEF8E7;
+      --border: #E2DDD2;
+      --shadow: 0 12px 30px rgba(20, 42, 74, 0.08);
+      --radius: 20px;
+      --font: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(23, 133, 130, 0.07) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(232, 106, 51, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(250,248,243,0.9) 100%);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 248, 243, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .brand-badge {
+      background: var(--ink);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(20, 42, 74, 0.1);
+    }
+
+    .hud-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .hud-btn.coral {
+      background: var(--coral-soft);
+      border-color: rgba(232, 106, 51, 0.45);
+      color: #B94818;
+    }
+
+    .hud-btn.coral:hover, .hud-btn.coral.active {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+    }
+
+    .hud-btn.teal {
+      background: var(--teal-soft);
+      border-color: rgba(23, 133, 130, 0.45);
+      color: #0F6360;
+    }
+
+    .hud-btn.teal:hover, .hud-btn.teal.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 0.76rem;
+      border-radius: 5px;
+      background: rgba(20, 42, 74, 0.08);
+      font-weight: 700;
+    }
+
+    .hud-btn.active .kbd {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Main Slide Stage */
+    .stage {
+      position: fixed;
+      top: 62px;
+      bottom: 64px;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 26px 48px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1320px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Typography */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.03em;
+    }
+
+    .eyebrow.coral {
+      background: var(--coral-soft);
+      color: #C74D19;
+    }
+
+    .eyebrow.gold {
+      background: var(--gold-soft);
+      color: #9A6B0A;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4vw, 3.6rem);
+      line-height: 1.18;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+      line-height: 1.2;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: clamp(1.15rem, 1.75vw, 1.5rem);
+      color: var(--ink-muted);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    p, li {
+      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+      line-height: 1.55;
+    }
+
+    .accent-coral { color: var(--coral); }
+    .accent-teal { color: var(--teal); }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+    }
+
+    .card.clickable:hover {
+      transform: translateY(-3px);
+      border-color: var(--teal);
+    }
+
+    .card.highlighted {
+      border: 2.5px solid var(--coral);
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--coral-soft) 100%);
+      transform: translateY(-4px);
+    }
+
+    .card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.15rem;
+      line-height: 1;
+      white-space: nowrap;
+      margin-bottom: 12px;
+    }
+
+    .card-num.coral { background: var(--coral); }
+    .card-num.teal { background: var(--teal); }
+    .card-num.gold { background: var(--gold); color: var(--ink); }
+
+    .card h3 {
+      font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .card p {
+      color: var(--ink-muted);
+      font-size: clamp(1rem, 1.3vw, 1.18rem);
+    }
+
+    /* Slide 1 Timeline & CTA */
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .time-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--teal);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .time-pill:nth-child(2) { border-left-color: var(--gold); }
+    .time-pill:nth-child(3) { border-left-color: var(--coral); }
+    .time-pill:nth-child(4) { border-left-color: var(--ink); }
+
+    .time-pill .time-tag {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .time-pill .time-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 14px;
+      font-family: var(--font);
+      font-size: 1.18rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(232, 106, 51, 0.28);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      background: #D45822;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 14px;
+      font-family: var(--font);
+      font-size: 1.18rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #1E3E6C;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-family: var(--font);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Alert / Banner */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--gold-soft);
+      border: 1.5px solid rgba(244, 185, 66, 0.65);
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-weight: 700;
+      color: #6B4903;
+    }
+
+    .banner.teal {
+      background: var(--teal-soft);
+      border-color: rgba(23, 133, 130, 0.4);
+      color: #0D5552;
+    }
+
+    .banner.coral {
+      background: var(--coral-soft);
+      border-color: rgba(232, 106, 51, 0.45);
+      color: #96380F;
+    }
+
+    /* Slide 4 Tool Detail Box */
+    .tool-detail-panel {
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .tool-detail-panel h4 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .tool-detail-panel p {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.12rem;
+    }
+
+    /* Slide 5 Quest Cards */
+    .quest-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px 20px;
+    }
+
+    .quest-card.done {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+    }
+
+    .quest-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .quest-card.done .quest-status {
+      color: var(--teal);
+    }
+
+    /* Slide 6 Big Embedded Timer Board */
+    .split-board {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .big-timer-box {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 18px 40px rgba(20, 42, 74, 0.22);
+    }
+
+    .big-timer-digits {
+      font-size: clamp(4rem, 7.5vw, 6.2rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .big-timer-digits.warning {
+      color: var(--gold);
+    }
+
+    .big-timer-digits.danger {
+      color: #FF7854;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--teal) 0%, var(--gold) 65%, var(--coral) 100%);
+      transition: width 0.4s linear;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .checklist-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .check-badge {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--teal);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .self-check-box {
+      background: var(--coral-soft);
+      border: 2px solid var(--coral);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-top: 6px;
+    }
+
+    .self-check-box h4 {
+      color: #B94818;
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .self-check-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      font-size: 1.05rem;
+    }
+
+    /* Slide 7 Article Inspiration Filter */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-tab {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .article-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .article-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(20, 42, 74, 0.06);
+    }
+
+    .article-card.hidden {
+      display: none;
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .col-tag {
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .stars {
+      color: #D48806;
+      letter-spacing: 1px;
+    }
+
+    .article-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .article-desc {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      margin-top: auto;
+    }
+
+    /* Slide 8 Speech Bubbles */
+    .speech-bubble {
+      background: var(--surface);
+      border: 2px solid var(--teal);
+      border-radius: 20px;
+      padding: 20px 24px;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+
+    .speech-step {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .speech-text {
+      font-size: clamp(1.15rem, 1.55vw, 1.42rem);
+      font-weight: 800;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 90px;
+      border-bottom: 3px dashed var(--coral);
+      color: var(--coral);
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    /* Slide 9 Quiz Cards */
+    .quiz-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+
+    .quiz-card:hover {
+      border-color: var(--coral);
+      transform: translateY(-2px);
+    }
+
+    .quiz-q {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .quiz-reveal-btn {
+      align-self: flex-start;
+      background: var(--coral-soft);
+      color: #B94818;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .quiz-ans {
+      display: none;
+      background: var(--teal-soft);
+      border-left: 5px solid var(--teal);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #0D4B49;
+      line-height: 1.48;
+    }
+
+    .quiz-card.revealed .quiz-ans {
+      display: block;
+    }
+
+    .quiz-card.revealed .quiz-reveal-btn {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    /* Bottom HUD */
+    .hud-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 248, 243, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 28px;
+      height: 8px;
+      border-radius: 999px;
+      background: #D6D0C4;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 48px;
+      background: var(--coral);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-indicator {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .nav-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Floating Timer Widget */
+    .floating-timer {
+      position: fixed;
+      right: 24px;
+      bottom: 78px;
+      width: 310px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 42px rgba(20, 42, 74, 0.3);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .floating-timer.open {
+      display: flex;
+    }
+
+    .ft-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+
+    .ft-digits {
+      font-size: 3.1rem;
+      font-weight: 900;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .ft-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .ft-presets button, .ft-actions button {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .ft-presets button:hover, .ft-actions button:hover {
+      background: rgba(255,255,255,0.24);
+    }
+
+    .ft-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr;
+      gap: 8px;
+    }
+
+    .ft-actions .start-btn {
+      background: var(--coral);
+      border-color: var(--coral);
+    }
+
+    /* Teacher Notes Drawer */
+    .teacher-drawer {
+      position: fixed;
+      top: 72px;
+      right: 24px;
+      width: min(440px, calc(100vw - 48px));
+      background: #FFFDF7;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 48px rgba(20, 42, 74, 0.24);
+      z-index: 85;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .teacher-drawer.open {
+      display: flex;
+    }
+
+    .td-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .td-header h4 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .td-body {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .td-body ul {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* QR Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 42, 74, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 28px 32px;
+      max-width: 620px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(20, 42, 74, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .qr-frame {
+      width: 260px;
+      height: 260px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .qr-fallback {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px;
+    }
+
+    .url-box {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: monospace;
+      font-size: 0.92rem;
+      color: var(--ink);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .close-x {
+      border: none;
+      background: var(--surface-soft);
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4, .article-grid, .timeline-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-board { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .slide { padding: 18px 20px; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .article-grid, .timeline-row { grid-template-columns: 1fr; }
+      .hud-btn span.label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-badge">七年級閱讀課</span>
+      <span>得報期刊島｜介面與工具開箱</span>
+    </div>
+    <div class="hud-actions">
+      <button class="hud-btn coral" id="btnQr" title="登島連結與 QR Code (Q)">
+        🔗 <span class="label">登島連結 / QR</span> <span class="kbd">Q</span>
+      </button>
+      <button class="hud-btn teal" id="btnTimer" title="倒數計時器 (C)">
+        ⏱️ <span class="label">計時器</span> <span class="kbd">C</span>
+      </button>
+      <button class="hud-btn" id="btnNotes" title="老師小抄 / 防雷備忘 (T)">
+        📝 <span class="label">老師小抄</span> <span class="kbd">T</span>
+      </button>
+      <button class="hud-btn" id="btnFs" title="全螢幕切換 (F)">
+        ⛶ <span class="label">全螢幕</span> <span class="kbd">F</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide Stage -->
+  <main class="stage">
+
+    <!-- Slide 1: 封面 -->
+    <section class="slide active" data-slide="1">
+      <div class="slide-inner">
+        <span class="eyebrow coral">🏝️ 45 分鐘開箱任務 × 一人一機 × HiTeach 成果牆</span>
+        <h1>得報期刊島：<br><span class="accent-coral">七年級開箱登島任務</span></h1>
+        <p class="subtitle">
+          今天不背課文，我們先認識這座收錄 <strong>95 期主題文章</strong> 的數位閱讀基地！<br>
+          學會找好文章、開掛用閱讀神器，並把你的第一張閱讀戰利品送上 HiTeach 牆。
+        </p>
+
+        <div class="timeline-row">
+          <div class="time-pill">
+            <div class="time-tag">0–5 分鐘</div>
+            <div class="time-title">1. 登島暖身＋登入</div>
+          </div>
+          <div class="time-pill">
+            <div class="time-tag">5–17 分鐘</div>
+            <div class="time-title">2. 介面地圖＋閱讀神器</div>
+          </div>
+          <div class="time-pill">
+            <div class="time-tag">17–35 分鐘</div>
+            <div class="time-title">3. 5 關尋寶＋HiTeach 交卷</div>
+          </div>
+          <div class="time-pill">
+            <div class="time-tag">35–45 分鐘</div>
+            <div class="time-title">4. 成果觀摩＋快問快答</div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn-primary" onclick="openQrModal()">🔗 開啟登島連結 / QR Code</button>
+          <button class="btn-secondary" onclick="goToSlide(2)">開始第一站：登島暖身 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: 登島三步驟＋暖身彩蛋 -->
+    <section class="slide" data-slide="2">
+      <div class="slide-inner">
+        <span class="eyebrow">Step 1｜0–5 分鐘</span>
+        <h2>登島三步驟：先破關，再登入！</h2>
+        <p class="subtitle">跟著這 3 步做，才不會找不到等一下要用的神筆工具喔。</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-num teal">1</div>
+            <h3>進入期刊島</h3>
+            <p>點開老師派發的專屬連結（或點右上角 <strong>Q</strong> 掃描 QR Code），進入「得報期刊島」。</p>
+          </div>
+          <div class="card">
+            <div class="card-num gold">2</div>
+            <h3>破解進站猜謎</h3>
+            <p>首次進站會跳出<strong>「第 95 期每期主題」猜謎視窗</strong>！別慌，不是當機——猜猜看或按右上角 <strong>✕</strong> 就能進首頁。</p>
+          </div>
+          <div class="card">
+            <div class="card-num coral">3</div>
+            <h3>登入個人帳號</h3>
+            <p>點擊上方白底列右側的<strong>「登入」</strong>！登入後才會正式解鎖<strong>「畫筆／筆記」</strong>與<strong>「收藏／我的學習」</strong>。</p>
+          </div>
+        </div>
+
+        <div class="banner">
+          <span>💡 暖身小任務：大家進站時看到的「第 95 期主題」是什麼？（提示：兩個字的心情/態度詞）</span>
+          <button class="btn-outline" onclick="quickStartTimer(180, '登入暖身 3 分鐘')">⏱️ 啟動 3 分鐘登入計時</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: 島嶼地圖——4 種找文章的超能力 -->
+    <section class="slide" data-slide="3">
+      <div class="slide-inner">
+        <span class="eyebrow">Step 2｜5–12 分鐘</span>
+        <h2>島嶼地圖：<span class="accent-teal">4 種找文章的超能力</span></h2>
+        <p class="subtitle">平台不按「國英數社自」或年級分類，而是用以下 4 個維度幫你挖寶（點擊卡片可強調顯示）：</p>
+
+        <div class="grid-4">
+          <div class="card clickable" onclick="highlightSiblingCard(this)">
+            <div class="card-num teal">1</div>
+            <h3>各期主題</h3>
+            <p><strong>一期一主題</strong>，目前已累積 <strong>95 期</strong>！<br>例：第 95 期「溫柔」、第 94 期「守護」、第 93 期「空間」。</p>
+          </div>
+          <div class="card clickable" onclick="highlightSiblingCard(this)">
+            <div class="card-num">2</div>
+            <h3>專欄列表</h3>
+            <p>共 <strong>6 大主專欄 × 24 個子專欄</strong>：<br>主題探索窗、學習啟航館、創思研究院、書海奇遇站、世界觀察塔、讀者交流道。</p>
+          </div>
+          <div class="card clickable" onclick="highlightSiblingCard(this)">
+            <div class="card-num coral">3</div>
+            <h3>難度星級篩選</h3>
+            <p>右上「難度：不分級」可選 <strong>1★～5★</strong>。<br>七年級推薦直接挑戰 <strong>3★（深度學習）～5★（專業解析）</strong>！</p>
+          </div>
+          <div class="card clickable" onclick="highlightSiblingCard(this)">
+            <div class="card-num gold">4</div>
+            <h3>放大鏡「進階搜尋」</h3>
+            <p>點右上角放大鏡切到<strong>「進階搜尋」</strong>，可一次組合「關鍵詞＋子專欄＋期數＋星級」精準找文！</p>
+          </div>
+        </div>
+
+        <div class="banner teal">
+          <span>🧭 今日範圍提醒：這節課我們先專心開箱「期刊島」，頂端列的卡牌島、闖關島、AI 機器貓之後再帶大家去玩！</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: 點進文章後的 5 大閱讀神器 -->
+    <section class="slide" data-slide="4">
+      <div class="slide-inner">
+        <span class="eyebrow coral">Step 3｜12–17 分鐘</span>
+        <h2>點進文章後：5 大閱讀神器開箱</h2>
+        <p class="subtitle">點選下方任一張工具卡，看使用祕訣與注意事項：</p>
+
+        <div class="grid-5">
+          <div class="card clickable highlighted" onclick="selectToolCard(this, '一鍵關「注音」｜切換國中清爽版', '文章上方固定列有「注音」開關（預設開啟）。點一下關掉，立刻變成純文字版，閱讀速度加倍！')">
+            <div class="card-num coral">1</div>
+            <h3>關注音開關</h3>
+            <p>一鍵關閉注音，立刻升級國中清爽閱讀模式。</p>
+          </div>
+          <div class="card clickable" onclick="selectToolCard(this, '「其它」版面微調｜字太大太小自己調', '點擊上方「其它」選單，可自由切換「字型大小」（較小／正常／較大）與「字元間距」（較窄／正常／較寬）。')">
+            <div class="card-num teal">2</div>
+            <h3>「其它」調版面</h3>
+            <p>自由調整字型大小與字元間距，護眼不費力。</p>
+          </div>
+          <div class="card clickable" onclick="selectToolCard(this, '畫筆／筆記工具｜登入後專屬神筆', '登入個人帳號後，可以在文章上畫重點、寫筆記！把有感的一句話或疑問直接留在文章裡。')">
+            <div class="card-num gold">3</div>
+            <h3>畫筆／筆記</h3>
+            <p>登入後直接畫重點、做批註，留住思考痕跡。</p>
+          </div>
+          <div class="card clickable" onclick="selectToolCard(this, '右下角「朗讀模式」｜單句發音＋調語速', '點右下角切換「朗讀」，每句話都能單點發音，還能調 0.5x～1.5x 語速與自動捲軸。（課堂上沒耳機先靜音看介面就好喔！）')">
+            <div class="card-num">4</div>
+            <h3>朗讀模式</h3>
+            <p>右下角切換，可單句發音、調語速與自動捲軸。</p>
+          </div>
+          <div class="card clickable" onclick="selectToolCard(this, '「收藏」與文末彩蛋｜別忘了滑到底', '文章上方可點「收藏」；滑到文末有喜好度回饋（普通～超愛）、#關鍵字標籤，部分專欄還藏有折疊式「學習任務／參考答案」！')">
+            <div class="card-num teal">5</div>
+            <h3>收藏＆文末彩蛋</h3>
+            <p>上方收藏好文，文末可看 #標籤 與學習任務。</p>
+          </div>
+        </div>
+
+        <div class="tool-detail-panel" id="toolDetailPanel">
+          <div>
+            <h4 id="toolDetailTitle">一鍵關「注音」｜切換國中清爽版</h4>
+            <p id="toolDetailDesc">文章上方固定列有「注音」開關（預設開啟）。點一下關掉，立刻變成純文字版，閱讀速度加倍！</p>
+          </div>
+          <span style="font-size:2rem;">🛠️</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: 開箱尋寶 5 大關卡 -->
+    <section class="slide" data-slide="5">
+      <div class="slide-inner">
+        <span class="eyebrow coral">Step 4｜17–20 分鐘 任務說明</span>
+        <h2>開箱尋寶 5 大關卡（點擊卡片可標記講解進度）</h2>
+
+        <div class="grid-5">
+          <div class="card clickable quest-card" onclick="toggleQuestDone(this)">
+            <div class="card-num coral">關 1</div>
+            <h3>切換國中模式</h3>
+            <p>打開任一篇文章，成功<strong>關掉「注音」</strong>，並用「其它」調整一次字型或字距。</p>
+            <div class="quest-status">⬜ 待完成</div>
+          </div>
+          <div class="card clickable quest-card" onclick="toggleQuestDone(this)">
+            <div class="card-num teal">關 2</div>
+            <h3>星級獵人</h3>
+            <p>用「難度篩選」或「進階搜尋」，找出 1 篇 <strong>3★～5★</strong>（或圖表專欄）且吸引你的寶藏文章。</p>
+            <div class="quest-status">⬜ 待完成</div>
+          </div>
+          <div class="card clickable quest-card" onclick="toggleQuestDone(this)">
+            <div class="card-num gold">關 3</div>
+            <h3>神筆留痕</h3>
+            <p>用登入後的<strong>畫筆／筆記工具</strong>，畫出文章裡最有收穫的 <strong>1 句話</strong>，並留下簡短筆記。</p>
+            <div class="quest-status">⬜ 待完成</div>
+          </div>
+          <div class="card clickable quest-card" onclick="toggleQuestDone(this)">
+            <div class="card-num">關 4</div>
+            <h3>收藏＋文末探險</h3>
+            <p>點下文章上方的<strong>「收藏」</strong>，滑到文末點一個喜好回饋，並看看有哪些 <strong>#標籤</strong>。</p>
+            <div class="quest-status">⬜ 待完成</div>
+          </div>
+          <div class="card clickable quest-card" onclick="toggleQuestDone(this)">
+            <div class="card-num coral">關 5</div>
+            <h3>HiTeach 截圖交卷</h3>
+            <p>把<strong>「已關注音＋有畫重點／筆記」</strong>的畫面截圖上傳 <strong>HiTeach</strong>，附上<strong>文章標題＋1 句推坑理由</strong>！</p>
+            <div class="quest-status">⬜ 待完成</div>
+          </div>
+        </div>
+
+        <div class="banner">
+          <span>⚡ 進度快的同學「隱藏挑戰」：找一篇有折疊「學習任務」的文章試解看看，或用進階搜尋查自己最愛的關鍵字（AI、海洋、運動、科技…）！</span>
+          <button class="btn-primary" onclick="goToSlide(6); quickStartTimer(1080, '尋寶實戰 18 分鐘')">開始計時實作 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: 尋寶實戰常駐看板 -->
+    <section class="slide" data-slide="6">
+      <div class="slide-inner">
+        <span class="eyebrow coral">實作進行中｜17–35 分鐘</span>
+        <h2>尋寶實戰中！完成 5 關並上傳 HiTeach</h2>
+
+        <div class="split-board">
+          <!-- Left: Big Embedded Timer -->
+          <div class="big-timer-box">
+            <div style="font-weight:800; color:var(--gold); font-size:1.15rem;">⏳ 本關剩餘時間</div>
+            <div class="big-timer-digits" id="boardTimerDigits">18:00</div>
+            <div class="timer-progress-track">
+              <div class="timer-progress-fill" id="boardTimerBar"></div>
+            </div>
+            <div class="preset-row">
+              <button class="preset-btn" onclick="setTimer(1080)">18 分</button>
+              <button class="preset-btn" onclick="setTimer(900)">15 分</button>
+              <button class="preset-btn" onclick="setTimer(600)">10 分</button>
+              <button class="preset-btn" onclick="setTimer(300)">5 分</button>
+              <button class="preset-btn" onclick="adjustTimer(60)">+1 分</button>
+            </div>
+            <div class="cta-row" style="margin-top:0;">
+              <button class="btn-primary" id="boardStartBtn" onclick="toggleTimer()">▶ 開始計時</button>
+              <button class="btn-outline" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.35);" onclick="resetTimer()">↺ 重設</button>
+            </div>
+          </div>
+
+          <!-- Right: Compact Checklist -->
+          <div class="checklist-compact">
+            <div class="check-item"><span class="check-badge">1</span><span>打開文章，<strong>關掉「注音」</strong>並調整字型／字距</span></div>
+            <div class="check-item"><span class="check-badge">2</span><span>篩選 <strong>3★～5★</strong>（或圖表）挑出你的寶藏文章</span></div>
+            <div class="check-item"><span class="check-badge">3</span><span>用<strong>畫筆／筆記</strong>標出最有感的 1 句話並寫短筆記</span></div>
+            <div class="check-item"><span class="check-badge">4</span><span>點<strong>「收藏」</strong>＋滑到文末點回饋、看 #標籤</span></div>
+            <div class="check-item"><span class="check-badge" style="background:var(--coral);">5</span><span>截圖上傳 <strong>HiTeach</strong>（附標題＋1 句推坑理由）</span></div>
+
+            <div class="self-check-box">
+              <h4>📤 HiTeach 送出前 3 秒自檢：</h4>
+              <div class="self-check-items">
+                <span>☑ 注音已關掉</span>
+                <span>☑ 畫面看得到畫線／筆記</span>
+                <span>☑ 已附文章標題＋1 句推坑理由</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: 靈感救援站（實測第 95 期推薦文章） -->
+    <section class="slide" data-slide="7">
+      <div class="slide-inner">
+        <span class="eyebrow gold">靈感救援站｜不知道從哪看起嗎？</span>
+        <h2>第 95 期「溫柔」七年級精選不踩雷推薦</h2>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterArticles('all', this)">全部推薦 (8)</button>
+          <button class="filter-tab" onclick="filterArticles('science', this)">圖表與生態 (2)</button>
+          <button class="filter-tab" onclick="filterArticles('society', this)">文化與故事 (3)</button>
+          <button class="filter-tab" onclick="filterArticles('tech', this)">科技・AI・深度思辨 (3)</button>
+        </div>
+
+        <div class="article-grid">
+          <div class="article-card" data-cat="science">
+            <div class="article-meta"><span class="col-tag">書海奇遇站—圖表</span><span class="stars">★★</span></div>
+            <div class="article-title">《大海上的轉運站：連江縣在哪裡？》</div>
+            <div class="article-desc">看地圖與航線圖解謎，訓練跨領域圖表判讀力！</div>
+          </div>
+          <div class="article-card" data-cat="science">
+            <div class="article-meta"><span class="col-tag">創思—SDGs永續任務</span><span class="stars">★★★</span></div>
+            <div class="article-title">《一場讓海洋生命溫柔相連的「鯨落」》</div>
+            <div class="article-desc">鯨魚沉入海底後，如何養活整個深海生態系？</div>
+          </div>
+          <div class="article-card" data-cat="society">
+            <div class="article-meta"><span class="col-tag">學習啟航館—悅讀挑戰</span><span class="stars">★★★</span></div>
+            <div class="article-title">《〈95萬米高空的安全守護者〉卓以瀝的故事（上）》</div>
+            <div class="article-desc">高空職涯的真實挑戰，文末還有學習挑戰入口。</div>
+          </div>
+          <div class="article-card" data-cat="society">
+            <div class="article-meta"><span class="col-tag">世界觀察塔—國內報導</span><span class="stars">★★★★</span></div>
+            <div class="article-title">《餐桌上的夏威夷拌飯——從生魚看見海洋文化》</div>
+            <div class="article-desc">熱門點閱前段班！從美食切入世界文化觀察。</div>
+          </div>
+          <div class="article-card" data-cat="society">
+            <div class="article-meta"><span class="col-tag">世界觀察塔—國內報導</span><span class="stars">★★★★</span></div>
+            <div class="article-title">《用耳朵看戲——口述影像》</div>
+            <div class="article-desc">視障朋友怎麼「看」電影？認識無障礙設計與同理心。</div>
+          </div>
+          <div class="article-card" data-cat="tech">
+            <div class="article-meta"><span class="col-tag">讀者交流道—讀者來信</span><span class="stars">★★★★</span></div>
+            <div class="article-title">《AI在旁邊陪：不是幫孩子做完，而是陪他把方法走一次》</div>
+            <div class="article-desc">中學生必讀！用 AI 學習時最關鍵的思考界線。</div>
+          </div>
+          <div class="article-card" data-cat="tech">
+            <div class="article-meta"><span class="col-tag">創思研究院—隻字片語</span><span class="stars">★★★★★</span></div>
+            <div class="article-title">《海上女兒——〈一名女水手的自白〉》</div>
+            <div class="article-desc">5★ 深度文學選讀，挑戰字句裡的生命張力。</div>
+          </div>
+          <div class="article-card" data-cat="tech">
+            <div class="article-meta"><span class="col-tag">創思研究院—科技幫手</span><span class="stars">★★★★★</span></div>
+            <div class="article-title">《叮咚！跳出一個時光驚喜：用「行事曆」給自己一個溫柔的擁抱》</div>
+            <div class="article-desc">把數位工具變成生活神隊友的實用技巧。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: HiTeach 成果牆觀摩＋30 秒推坑發表 -->
+    <section class="slide" data-slide="8">
+      <div class="slide-inner">
+        <span class="eyebrow">Step 5｜35–42 分鐘</span>
+        <h2>HiTeach 成果牆觀摩：<span class="accent-coral">30 秒推坑大賽</span></h2>
+        <p class="subtitle">被抽到的同學，請看著大螢幕上的作品截圖，套用以下三句話推坑大家：</p>
+
+        <div class="grid-3">
+          <div class="speech-bubble">
+            <div class="speech-step">第 1 句｜怎麼挖到的</div>
+            <div class="speech-text">「我是用 <span class="blank">專欄 / 星級 / 搜尋</span> 挖到《<span class="blank">文章標題</span>》！」</div>
+          </div>
+          <div class="speech-bubble">
+            <div class="speech-step">第 2 句｜為什麼畫這句</div>
+            <div class="speech-text">「我用畫筆畫了：<span class="blank">重點句子</span>，因為 <span class="blank">你的想法</span>。」</div>
+          </div>
+          <div class="speech-bubble">
+            <div class="speech-step">第 3 句｜推坑給誰</div>
+            <div class="speech-text">「我推薦給喜歡 <span class="blank">某個主題</span> 的同學看！」</div>
+          </div>
+        </div>
+
+        <div class="banner teal">
+          <span>🎤 抽人發表小工具：點一下直接啟動 30 秒發表倒數，練簡潔表達不冷場！</span>
+          <button class="btn-primary" onclick="quickStartTimer(30, '30 秒推坑發表')">⏱️ 啟動 30 秒發表計時</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: 介面記憶快問快答＋下回預告 -->
+    <section class="slide" data-slide="9">
+      <div class="slide-inner">
+        <span class="eyebrow gold">Step 6｜42–45 分鐘 收尾檢核</span>
+        <h2>離島前 3 題快問快答（點擊卡片揭曉答案）</h2>
+
+        <div class="grid-3">
+          <div class="quiz-card" onclick="this.classList.toggle('revealed')">
+            <div class="quiz-q">Q1. 打開文章看到滿滿注音，要按哪裡切換成「國中清爽版」？</div>
+            <span class="quiz-reveal-btn">👆 點擊揭曉答案</span>
+            <div class="quiz-ans">✅ 文章上方固定列的<strong>「注音」開關</strong>！點一下就能關閉注音，還能順便點旁邊「其它」調整字型大小。</div>
+          </div>
+          <div class="quiz-card" onclick="this.classList.toggle('revealed')">
+            <div class="quiz-q">Q2. 想找「4★ 以上、跟 AI 或科技有關」的文章，最快用哪個工具？</div>
+            <span class="quiz-reveal-btn">👆 點擊揭曉答案</span>
+            <div class="quiz-ans">✅ 右上角<strong>放大鏡 → 切換「進階搜尋」</strong>，同時勾選關鍵詞與難度星級，一秒精準鎖定！</div>
+          </div>
+          <div class="quiz-card" onclick="this.classList.toggle('revealed')">
+            <div class="quiz-q">Q3. 往下滑讀完文章後，發現上方的「專欄列表」不見了怎麼辦？</div>
+            <span class="quiz-reveal-btn">👆 點擊揭曉答案</span>
+            <div class="quiz-ans">✅ 閱讀時導覽列會自動收合，<strong>滑回最頂端</strong>或直接點左上角<strong>「得報 期刊島」Logo</strong> 就能回首頁找下一篇！</div>
+          </div>
+        </div>
+
+        <div class="banner coral">
+          <span>🚀 下回預告：今天你已經拿到期刊島的登島裝備！下一堂閱讀課，我們將挑戰同主題跨篇對讀與文末學習任務！</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom HUD -->
+  <footer class="hud-bottom">
+    <div class="progress-dots" id="progressDots"></div>
+    <div class="nav-controls">
+      <button class="nav-btn" id="btnPrev">← 上一頁</button>
+      <span class="page-indicator" id="pageIndicator">1 / 9</span>
+      <button class="nav-btn" id="btnNext">下一頁 →</button>
+    </div>
+  </footer>
+
+  <!-- Floating Timer -->
+  <aside class="floating-timer" id="floatingTimer">
+    <div class="ft-header">
+      <span id="ftLabel">⏳ 課堂計時器</span>
+      <button class="close-x" style="width:26px;height:26px;font-size:0.9rem;" onclick="toggleTimerWidget(false)">✕</button>
+    </div>
+    <div class="ft-digits" id="ftDigits">15:00</div>
+    <div class="ft-presets">
+      <button onclick="setTimer(30)">30秒</button>
+      <button onclick="setTimer(120)">2分</button>
+      <button onclick="setTimer(300)">5分</button>
+      <button onclick="setTimer(600)">10分</button>
+      <button onclick="setTimer(900)">15分</button>
+      <button onclick="setTimer(1080)">18分</button>
+      <button onclick="adjustTimer(60)">+1分</button>
+      <button id="btnMute" onclick="toggleMute()">🔊 音效</button>
+    </div>
+    <div class="ft-actions">
+      <button class="start-btn" id="ftStartBtn" onclick="toggleTimer()">▶ 開始</button>
+      <button onclick="resetTimer()">↺ 重設</button>
+      <button onclick="toggleTimerWidget(false)">收合</button>
+    </div>
+  </aside>
+
+  <!-- Teacher Notes Drawer -->
+  <aside class="teacher-drawer" id="teacherDrawer">
+    <div class="td-header">
+      <h4>📝 老師小抄＆實測防雷備忘</h4>
+      <button class="close-x" onclick="toggleTeacherDrawer(false)">✕</button>
+    </div>
+    <div class="td-body" id="teacherNotesBody"></div>
+  </aside>
+
+  <!-- QR / Link Modal -->
+  <div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) closeQrModal()">
+    <div class="modal-card">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:1.4rem; font-weight:900;">🏝️ 得報期刊島｜學生登島入口</h3>
+        <button class="close-x" onclick="closeQrModal()">✕</button>
+      </div>
+      <div class="qr-frame">
+        <img id="qrImg" alt="得報期刊島 QR Code" />
+        <div class="qr-fallback" id="qrFallback">
+          <span>📡 目前為離線環境，無法載入 QR 圖片</span>
+          <span>請直接複製下方連結派發給學生</span>
+        </div>
+      </div>
+      <div class="url-box" id="targetUrlBox">https://articles.newsy365.com/?code=93gInJEnPSe818-t6NGpPFWnNtBJJiZmtgrg2c5aCZI</div>
+      <div class="cta-row" style="justify-content:center; margin-top:0;">
+        <button class="btn-primary" id="copyUrlBtn" onclick="copyTargetUrl()">📋 複製連結</button>
+        <a class="btn-secondary" style="text-decoration:none;" href="https://articles.newsy365.com/?code=93gInJEnPSe818-t6NGpPFWnNtBJJiZmtgrg2c5aCZI" target="_blank" rel="noopener noreferrer">↗ 在新分頁開啟</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_URL = "https://articles.newsy365.com/?code=93gInJEnPSe818-t6NGpPFWnNtBJJiZmtgrg2c5aCZI";
+
+    const TEACHER_NOTES = {
+      1: [
+        "本節定位：純開箱「介面與工具」，不強求讀完長文，重點在破除七年級生對注音頁面的「小學生網站」刻板印象。",
+        "開場建議直接按 Q 亮出登島連結／QR Code，或先透過 HiTeach 推播網址給學生。"
+      ],
+      2: [
+        "防雷 1：首次進站一定會被「第 95 期主題猜謎」彈窗蓋住，提前告訴學生那不是當機，隨意猜題或按右上角 ✕ 即可進入。",
+        "防雷 2：務必確認全班都有按「登入」個人帳號！雖然帶 code 就能看全文，但「畫筆／筆記」必須登入後才會出現。"
+      ],
+      3: [
+        "導覽重點：示範「難度：不分級 → 3★～5★」與右上角「放大鏡 → 進階搜尋」最能快速找到適合七年級的文章。",
+        "平台小細節：頂部「專欄列表」裡的《經典文學》，在單期頁與進階搜尋下拉選單會顯示為《字詞句》，兩者是同一個分類。",
+        "今天先鎖定「期刊島」，頂端其他島（卡牌島、闖關島、AI 機器貓）留待日後課程再探索。"
+      ],
+      4: [
+        "實測提醒：文章頁往下滑時，上方的「專欄列表／各期主題」導覽列會自動隱藏，且文末沒有延伸閱讀推薦。",
+        "教學生：想換下一篇文章時，滑回最頂端或直接點左上角「得報 期刊島」Logo 回首頁。",
+        "《學習啟航館—悅讀挑戰》文末有 HiTeach 挑戰連結（hiteach://），若有安裝 HiTeach 環境，未來課堂可直接串接；一般環境點擊可能無反應。"
+      ],
+      5: [
+        "投影這頁時，每講完一關可以順手點一下該張卡片，會變成「✅ 已講解」狀態，學生更容易聚焦。",
+        "鼓勵學生多利用畫筆留下一句真實感想，而不是隨便塗鴉，等一下 HiTeach 作品牆觀摩才有趣。"
+      ],
+      6: [
+        "這頁專為實作 15–18 分鐘常駐投影設計！建議點「18 分」或「15 分」後開始計時。",
+        "老師可下台巡堂協助：1. 確認是否已登入且關掉注音；2. 協助截圖上傳 HiTeach；3. 隨時留意 HiTeach 後台回傳數。"
+      ],
+      7: [
+        "若有學生滑了 3 分鐘還不知道要挑哪篇，直接切到這一頁讓他選一篇第 95 期實測推薦文章。",
+        "可使用上方分類按鈕快速篩選，協助不同興趣的學生（自然圖表、故事文化、AI 科技）快速起步。"
+      ],
+      8: [
+        "切換到 HiTeach 作品牆展示全班截圖，先表揚「有確實關注音、筆記寫得有想法」的同學。",
+        "搭配下方的「30 秒發表計時」按鈕，抽點 3～4 位同學照三句話模板口頭推坑。"
+      ],
+      9: [
+        "這 3 題可直接搭配 HiTeach IRS 搶答或口頭快問快答，確認學生真的記住操作關鍵。",
+        "若時間剩不到 1 分鐘，快速點擊揭曉答案並做下回預告即可優雅下課！"
+      ]
+    };
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const totalSlides = slides.length;
+    let currentSlide = 1;
+
+    // Build bottom dots
+    const dotsContainer = document.getElementById("progressDots");
+    for (let i = 1; i <= totalSlides; i++) {
+      const dot = document.createElement("button");
+      dot.className = "dot" + (i === 1 ? " active" : "");
+      dot.title = `第 ${i} 頁`;
+      dot.addEventListener("click", () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      if (n < 1 || n > totalSlides) return;
+      currentSlide = n;
+      slides.forEach((s, idx) => {
+        s.classList.toggle("active", idx + 1 === currentSlide);
+      });
+      Array.from(dotsContainer.children).forEach((d, idx) => {
+        d.classList.toggle("active", idx + 1 === currentSlide);
+      });
+      document.getElementById("pageIndicator").textContent = `${currentSlide} / ${totalSlides}`;
+      document.getElementById("btnPrev").disabled = currentSlide === 1;
+      document.getElementById("btnNext").disabled = currentSlide === totalSlides;
+      renderTeacherNotes();
+    }
+
+    document.getElementById("btnPrev").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("btnNext").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+    // Teacher Notes Drawer
+    function renderTeacherNotes() {
+      const list = TEACHER_NOTES[currentSlide] || [];
+      const body = document.getElementById("teacherNotesBody");
+      body.innerHTML = `<div style="font-weight:800; color:var(--teal); margin-bottom:8px;">第 ${currentSlide} 頁教學提示：</div>` +
+        `<ul>${list.map(item => `<li>${item}</li>`).join("")}</ul>`;
+    }
+
+    function toggleTeacherDrawer(force) {
+      const drawer = document.getElementById("teacherDrawer");
+      const btn = document.getElementById("btnNotes");
+      const next = typeof force === "boolean" ? force : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", next);
+      btn.classList.toggle("active", next);
+    }
+    document.getElementById("btnNotes").addEventListener("click", () => toggleTeacherDrawer());
+
+    // Slide 3 & 4 & 5 Interactive Helpers
+    function highlightSiblingCard(card) {
+      const parent = card.parentElement;
+      Array.from(parent.children).forEach(el => el.classList.remove("highlighted"));
+      card.classList.add("highlighted");
+    }
+
+    function selectToolCard(card, title, desc) {
+      highlightSiblingCard(card);
+      document.getElementById("toolDetailTitle").textContent = title;
+      document.getElementById("toolDetailDesc").textContent = desc;
+    }
+
+    function toggleQuestDone(card) {
+      card.classList.toggle("done");
+      const status = card.querySelector(".quest-status");
+      status.textContent = card.classList.contains("done") ? "✅ 已講解 / 完成" : "⬜ 待完成";
+    }
+
+    // Slide 7 Filter
+    function filterArticles(cat, btn) {
+      Array.from(btn.parentElement.children).forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".article-card").forEach(card => {
+        const show = cat === "all" || card.dataset.cat === cat;
+        card.classList.toggle("hidden", !show);
+      });
+    }
+
+    // Countdown Timer (Synced between Floating Timer and Slide 6 Board)
+    let timerTotalSeconds = 1080;
+    let timerRemaining = 1080;
+    let timerInterval = null;
+    let isMuted = false;
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function updateTimerUI() {
+      const formatted = formatMMSS(timerRemaining);
+      document.getElementById("ftDigits").textContent = formatted;
+      const boardDigits = document.getElementById("boardTimerDigits");
+      boardDigits.textContent = formatted;
+      boardDigits.classList.toggle("warning", timerRemaining <= 120 && timerRemaining > 30);
+      boardDigits.classList.toggle("danger", timerRemaining <= 30);
+
+      const pct = timerTotalSeconds > 0 ? (timerRemaining / timerTotalSeconds) * 100 : 0;
+      document.getElementById("boardTimerBar").style.width = `${Math.max(0, Math.min(100, pct))}%`;
+
+      const running = Boolean(timerInterval);
+      document.getElementById("ftStartBtn").textContent = running ? "⏸ 暫停" : "▶ 開始";
+      document.getElementById("boardStartBtn").textContent = running ? "⏸ 暫停計時" : "▶ 開始計時";
+    }
+
+    function playChime() {
+      if (isMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.5);
+        });
+      } catch (err) {
+        // Ignore audio restrictions if blocked
+      }
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        stopTimerInterval();
+        updateTimerUI();
+        return;
+      }
+      if (timerRemaining <= 0) {
+        timerRemaining = timerTotalSeconds;
+      }
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining -= 1;
+          updateTimerUI();
+          if (timerRemaining === 0) {
+            stopTimerInterval();
+            updateTimerUI();
+            playChime();
+          }
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function setTimer(seconds, label) {
+      stopTimerInterval();
+      timerTotalSeconds = seconds;
+      timerRemaining = seconds;
+      if (label) {
+        document.getElementById("ftLabel").textContent = `⏳ ${label}`;
+      }
+      updateTimerUI();
+    }
+
+    function adjustTimer(delta) {
+      timerRemaining = Math.max(0, timerRemaining + delta);
+      if (timerRemaining > timerTotalSeconds) {
+        timerTotalSeconds = timerRemaining;
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      timerRemaining = timerTotalSeconds;
+      updateTimerUI();
+    }
+
+    function quickStartTimer(seconds, label) {
+      setTimer(seconds, label);
+      if (currentSlide !== 6) {
+        toggleTimerWidget(true);
+      }
+      toggleTimer();
+    }
+
+    function toggleTimerWidget(force) {
+      const el = document.getElementById("floatingTimer");
+      const btn = document.getElementById("btnTimer");
+      const next = typeof force === "boolean" ? force : !el.classList.contains("open");
+      el.classList.toggle("open", next);
+      btn.classList.toggle("active", next);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("btnMute").textContent = isMuted ? "🔇 靜音" : "🔊 音效";
+    }
+
+    document.getElementById("btnTimer").addEventListener("click", () => toggleTimerWidget());
+
+    // QR Modal
+    let qrInitialized = false;
+    function openQrModal() {
+      if (!qrInitialized) {
+        const img = document.getElementById("qrImg");
+        const fallback = document.getElementById("qrFallback");
+        img.onerror = () => {
+          img.style.display = "none";
+          fallback.style.display = "flex";
+        };
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(TARGET_URL);
+        qrInitialized = true;
+      }
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    document.getElementById("btnQr").addEventListener("click", openQrModal);
+
+    function copyTargetUrl() {
+      const btn = document.getElementById("copyUrlBtn");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(TARGET_URL).then(() => {
+          btn.textContent = "✅ 已複製連結！";
+          setTimeout(() => { btn.textContent = "📋 複製連結"; }, 2000);
+        }).catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const box = document.getElementById("targetUrlBox");
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand("copy");
+        document.getElementById("copyUrlBtn").textContent = "✅ 已選取／複製！";
+      } catch (e) {
+        document.getElementById("copyUrlBtn").textContent = "請按 Ctrl+C 複製上方網址";
+      }
+    }
+
+    // Fullscreen
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    document.getElementById("btnFs").addEventListener("click", toggleFullscreen);
+
+    // Keyboard Navigation
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
+      const modalOpen = document.getElementById("qrModal").classList.contains("open");
+      if (e.key === "Escape") {
+        if (modalOpen) closeQrModal();
+        toggleTeacherDrawer(false);
+        return;
+      }
+      if (modalOpen) return;
+
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goToSlide(1);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        goToSlide(totalSlides);
+      } else if (e.key.toLowerCase() === "c") {
+        toggleTimerWidget();
+      } else if (e.key.toLowerCase() === "t") {
+        toggleTeacherDrawer();
+      } else if (e.key.toLowerCase() === "q") {
+        openQrModal();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      }
+    });
+
+    // Init
+    goToSlide(1);
+    updateTimerUI();
+  </script>
+</body>
+</html>
